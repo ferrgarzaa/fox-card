@@ -13,18 +13,21 @@ export class FoxCard extends DDDSuper(LitElement) {
     this.username = "fer pa mexico";
     this.initials = "FPM";
 
-    // imágenes (puedes cambiar luego)
+    // tus imágenes CDMX street food
     this.images = [
-      "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe",
-      "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
-      "https://images.unsplash.com/photo-1519125323398-675f0ddb6308"
+      "https://culturestraveled.com/wp-content/uploads/2026/02/torta-mexico-city-street-food-918x1024.jpg",
+      "https://www.pelago.com/img/products/MX-Mexico/mexico-city-street-food-a-beginner-s-guide/8d7f7cd4-a200-424f-b31f-8b7e62cbf291_mexico-city-street-food-a-beginner-s-guide.jpg",
+      "https://culturestraveled.com/wp-content/uploads/2026/02/fresh-fruit-juice-cdmx-street-food-1024x785.jpg",
+      "https://culturestraveled.com/wp-content/uploads/2026/02/elote-street-food-mexico-city-962x1024.jpg",
+      "https://eating.nyc/wp-content/uploads/2019/08/IMG_0784.jpg",
+      "https://saltandwind.com/wp-content/uploads/2021/08/Tlacoyos-Mexico-City-Street-Food-740x493.jpg"
     ];
 
     this.currentIndex = 0;
     this.liked = false;
 
-    // caption
-    this.caption = "lowkey one of the best vibes in mexico 🇲🇽";
+    // caption personalizado
+    this.caption = "cdmx street food 🌮🇲🇽";
   }
 
   static get properties() {
@@ -53,7 +56,7 @@ export class FoxCard extends DDDSuper(LitElement) {
       (this.currentIndex - 1 + this.images.length) % this.images.length;
   }
 
-  // swipe (simple)
+  // swipe
   firstUpdated() {
     let startX = 0;
 
