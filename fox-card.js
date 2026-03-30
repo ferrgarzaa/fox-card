@@ -1,49 +1,89 @@
 import { LitElement, html, css } from "lit";
 import { DDDSuper } from "@haxtheweb/d-d-d/d-d-d.js";
-import { I18NMixin } from "@haxtheweb/i18n-manager/lib/I18NMixin.js";
 
-export class FoxCard extends DDDSuper(I18NMixin(LitElement)) {
-
+export class FoxCard extends DDDSuper(LitElement) {
   static get tag() {
     return "fox-card";
   }
 
   constructor() {
     super();
-    this.title = "Random Fox 🦊";
-    this.image = "";
 
-    this.t = this.t || {};
-    this.t = {
-      ...this.t,
-      title: "Title",
-    };
+    // perfil
+    this.username = "fer pa mexico";
+    this.initials = "FPM";
 
-    this.registerLocalization({
-      context: this,
-      localesPath:
-        new URL("./locales/fox-card.ar.json", import.meta.url).href +
-        "/../",
-    });
+    // imágenes (puedes cambiar luego)
+    this.images = [
+      "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe",
+      "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
+      "https://images.unsplash.com/photo-1519125323398-675f0ddb6308"
+    ];
+
+    this.currentIndex = 0;
+    this.liked = false;
+
+    // caption
+    this.caption = "lowkey one of the best vibes in mexico 🇲🇽";
   }
 
   static get properties() {
     return {
-      ...super.properties,
-      title: { type: String },
-      image: { type: String }, // 🔥 NUEVO
+      username: { type: String },
+      initials: { type: String },
+      images: { type: Array },
+      currentIndex: { type: Number },
+      liked: { type: Boolean },
+      caption: { type: String },
     };
   }
 
   connectedCallback() {
     super.connectedCallback();
-    this.getFox(); // 🔥 LLAMA AL FETCH
+    this.loadLike();
   }
 
-  async getFox() {
-    const response = await fetch("https://randomfox.ca/floof/");
-    const data = await response.json();
-    this.image = data.image; // 🔥 GUARDA LA IMAGEN
+  // navegación
+  nextImage() {
+    this.currentIndex = (this.currentIndex + 1) % this.images.length;
+  }
+
+  prevImage() {
+    this.currentIndex =
+      (this.currentIndex - 1 + this.images.length) % this.images.length;
+  }
+
+  // swipe (simple)
+  firstUpdated() {
+    let startX = 0;
+
+    this.addEventListener("touchstart", (e) => {
+      startX = e.touches[0].clientX;
+    });
+
+    this.addEventListener("touchend", (e) => {
+      let endX = e.changedTouches[0].clientX;
+
+      if (endX - startX > 50) this.prevImage();
+      if (startX - endX > 50) this.nextImage();
+    });
+  }
+
+  // like
+  toggleLike() {
+    this.liked = !this.liked;
+    localStorage.setItem("fer-like", this.liked);
+  }
+
+  loadLike() {
+    const saved = localStorage.getItem("fer-like");
+    if (saved === "true") this.liked = true;
+  }
+
+  // share
+  share() {
+    navigator.clipboard.writeText(window.location.href);
+    alert("link copied ✨");
   }
 
   static get styles() {
@@ -52,18 +92,96 @@ export class FoxCard extends DDDSuper(I18NMixin(LitElement)) {
       css`
         :host {
           display: block;
-          color: var(--ddd-theme-primary);
-          background-color: var(--ddd-theme-accent);
-          font-family: var(--ddd-font-navigation);
+          max-width: 400px;
+          margin: auto;
+          font-family: Arial, sans-serif;
         }
-        .wrapper {
-          margin: var(--ddd-spacing-2);
-          padding: var(--ddd-spacing-4);
-          text-align: center;
+
+        .card {
+          background: white;
+          border-radius: 12px;
+          overflow: hidden;
+          border: 1px solid #ddd;
         }
+
+        /* HEADER */
+        .header {
+          display: flex;
+          align-items: center;
+          padding: 10px;
+        }
+
+        .avatar {
+          width: 35px;
+          height: 35px;
+          border-radius: 50%;
+          background: #ff7a00;
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 14px;
+          font-weight: bold;
+          margin-right: 10px;
+        }
+
+        .username {
+          font-weight: bold;
+          font-size: 14px;
+        }
+
+        /* IMAGE */
+        .image-container {
+          position: relative;
+        }
+
         img {
-          width: 300px;
-          border-radius: 10px;
+          width: 100%;
+          height: auto;
+          display: block;
+        }
+
+        .nav {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          background: rgba(0, 0, 0, 0.4);
+          color: white;
+          border: none;
+          padding: 6px 10px;
+          cursor: pointer;
+        }
+
+        .left {
+          left: 10px;
+        }
+
+        .right {
+          right: 10px;
+        }
+
+        /* ACTIONS */
+        .actions {
+          display: flex;
+          padding: 10px;
+          gap: 10px;
+        }
+
+        button {
+          border: none;
+          background: none;
+          font-size: 18px;
+          cursor: pointer;
+        }
+
+        .liked {
+          color: red;
+        }
+
+        /* CAPTION */
+        .caption {
+          padding: 0 10px 10px;
+          font-size: 14px;
         }
       `,
     ];
@@ -71,19 +189,39 @@ export class FoxCard extends DDDSuper(I18NMixin(LitElement)) {
 
   render() {
     return html`
-      <div class="wrapper">
-        <h3>${this.title}</h3>
+      <div class="card">
+        <!-- HEADER -->
+        <div class="header">
+          <div class="avatar">${this.initials}</div>
+          <div class="username">${this.username}</div>
+        </div>
 
-        ${this.image
-          ? html`<img src="${this.image}" />`
-          : html`<p>Loading fox...</p>`}
+        <!-- IMAGE -->
+        <div class="image-container">
+          <img src="${this.images[this.currentIndex]}" />
+
+          <button class="nav left" @click=${this.prevImage}>‹</button>
+          <button class="nav right" @click=${this.nextImage}>›</button>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="actions">
+          <button
+            class="${this.liked ? "liked" : ""}"
+            @click=${this.toggleLike}
+          >
+            ❤️
+          </button>
+
+          <button @click=${this.share}>🔗</button>
+        </div>
+
+        <!-- CAPTION -->
+        <div class="caption">
+          <strong>${this.username}</strong> ${this.caption}
+        </div>
       </div>
     `;
-  }
-
-  static get haxProperties() {
-    return new URL(`./lib/${this.tag}.haxProperties.json`, import.meta.url)
-      .href;
   }
 }
 
