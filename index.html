@@ -4,37 +4,130 @@
 <head>
   <base href="/">
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fer pa Mexico 🇲🇽</title>
 
   <style>
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      background-color: #fafafa;
-      font-family: Arial;
-    }
-
-    #demo {
-      max-width: 600px;
-      margin: 40px auto;
-      padding: 10px;
+      font-family: Arial, sans-serif;
+      background: #fafafa;
     }
 
     h1 {
       text-align: center;
+      padding: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    .grid img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    
+    .post-container {
+      max-width: 500px;
+      margin: auto;
+      padding: 10px;
+    }
+
+    .back {
+      cursor: pointer;
+      padding: 10px;
+      font-weight: bold;
     }
   </style>
 </head>
 
 <body>
-  <div id="demo">
-    <h1>fer pa mexico 🇲🇽</h1>
-    <feed-view></feed-view>
-  </div>
 
-  <script type="module" src="./feed-view.js"></script>
+  <h1>fer pa mexico 🇲🇽</h1>
+
+  <div id="app"></div>
+
+  <script type="module">
+    import "./fox-card.js";
+
+    let posts = [];
+    let activePost = null;
+
+    
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("post")) {
+      activePost = Number(params.get("post"));
+    }
+
+    
+    fetch("/api/posts")
+      .then(res => res.json())
+      .then(data => {
+        posts = data;
+        render();
+      });
+
+    function goBack() {
+      window.history.pushState({}, "", "/");
+      activePost = null;
+      render();
+    }
+
+    function openPost(index) {
+      window.history.pushState({}, "", `?post=${index}`);
+      activePost = index;
+      render();
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+
+     
+      if (activePost !== null) {
+        const post = posts[activePost];
+
+        app.innerHTML = `
+          <div class="post-container">
+            <div class="back">← back</div>
+
+            <fox-card></fox-card>
+          </div>
+        `;
+
+        const card = app.querySelector("fox-card");
+        card.images = post.images;
+        card.caption = post.caption;
+        card.postId = activePost;
+
+        app.querySelector(".back").addEventListener("click", goBack);
+
+        return;
+      }
+
+      // 👉 GRID VIEW
+      app.innerHTML = `
+        <div class="grid">
+          ${posts.map((post, index) => `
+            <img src="${post.images[0]}" data-index="${index}" />
+          `).join("")}
+        </div>
+      `;
+
+      document.querySelectorAll(".grid img").forEach(img => {
+        img.addEventListener("click", () => {
+          openPost(img.dataset.index);
+        });
+      });
+    }
+  </script>
+
 </body>
-
 </html>
