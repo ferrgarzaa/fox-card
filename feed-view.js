@@ -27,7 +27,7 @@ export class FeedView extends LitElement {
 
   async loadData() {
     try {
-      const res = await fetch("/api/posts");
+      const res = await fetch("./data.json");
       this.posts = await res.json();
     } catch (e) {
       console.error("Error loading data:", e);
@@ -116,8 +116,15 @@ export class FeedView extends LitElement {
   }
 
   render() {
+
+    if (!this.posts || this.posts.length === 0) {
+      return html`<p>Loading...</p>`;
+    }
+
     if (this.activePost !== null) {
       const post = this.posts[this.activePost];
+
+      if (!post) return html`<p>Loading...</p>`;
 
       return html`
         <div class="back" @click=${this.goBack}>← back</div>
@@ -143,10 +150,10 @@ export class FeedView extends LitElement {
                   <div>${post.author?.name || "fer pa mexico"}</div>
                 </div>
 
-                <img src="${post.images[0].full}" loading="lazy" />
+                <img src="${post.images?.[0]?.full || ""}" loading="lazy" />
 
                 <div class="mini-caption">
-                  ${post.caption.slice(0, 40)}...
+                  ${post.caption?.slice(0, 40) || ""}...
                 </div>
 
               </div>
