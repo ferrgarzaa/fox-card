@@ -14,6 +14,7 @@ export class FoxCard extends LitElement {
     this.postId = null;
     this.likeCount = 0;
     this.darkMode = false;
+    this.author = {};
   }
 
   static get properties() {
@@ -24,7 +25,8 @@ export class FoxCard extends LitElement {
       liked: { type: Boolean },
       postId: { type: Number },
       likeCount: { type: Number },
-      darkMode: { type: Boolean }
+      darkMode: { type: Boolean },
+      author: { type: Object }
     };
   }
 
@@ -35,7 +37,6 @@ export class FoxCard extends LitElement {
     }
   }
 
-  // LIKE 
   toggleLike() {
     if (this.liked) {
       this.liked = false;
@@ -62,7 +63,6 @@ export class FoxCard extends LitElement {
     }
   }
 
-  // DARK MODE
   toggleDarkMode() {
     this.darkMode = !this.darkMode;
     localStorage.setItem("dark-mode", this.darkMode);
@@ -73,12 +73,10 @@ export class FoxCard extends LitElement {
     this.darkMode = saved === "true";
   }
 
-  // SHARE
   share() {
     navigator.clipboard.writeText(window.location.href);
     alert("link copied ✨");
   }
-
 
   nextImage() {
     if (this.currentIndex < this.images.length - 1) {
@@ -136,6 +134,13 @@ export class FoxCard extends LitElement {
         align-items: center;
         justify-content: center;
         color: white;
+        overflow: hidden;
+      }
+
+      .pfp img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
       }
 
       .dark-toggle {
@@ -213,21 +218,25 @@ export class FoxCard extends LitElement {
     return html`
       <div class="card ${this.darkMode ? "dark" : "light"}">
 
-        <!-- HEADER -->
         <div class="header">
-          <div class="pfp">FPM</div>
-          <div>fer pa mexico</div>
+          <div class="pfp">
+            ${this.author?.image
+              ? html`<img src="${this.author.image}" />`
+              : this.author?.name?.[0] || "F"}
+          </div>
 
-          <!-- DARK MODE -->
+          <div>
+            ${this.author?.name || "fer pa mexico"}
+          </div>
+
           <div class="dark-toggle" @click=${this.toggleDarkMode}>
             ${this.darkMode ? "☀️" : "🌙"}
           </div>
         </div>
 
-        <!-- IMAGE -->
         <div class="image-container">
           <img 
-            src="${this.images[this.currentIndex] || ''}" 
+            src="${this.images?.[this.currentIndex] || ''}" 
             loading="lazy"
           />
 
@@ -240,9 +249,8 @@ export class FoxCard extends LitElement {
           ` : ""}
         </div>
 
-        <!-- DOTS -->
         <div class="dots">
-          ${this.images.map((_, i) => html`
+          ${this.images?.map((_, i) => html`
             <span
               class="dot ${i === this.currentIndex ? "active" : ""}"
               @click=${() => this.goToImage(i)}
@@ -250,7 +258,6 @@ export class FoxCard extends LitElement {
           `)}
         </div>
 
-        <!-- ACTIONS -->
         <div class="actions">
           <span 
             class="${this.liked ? "liked" : ""}" 
@@ -268,7 +275,6 @@ export class FoxCard extends LitElement {
           </span>
         </div>
 
-        <!-- CAPTION -->
         <div class="caption">
           ${this.caption}
         </div>
