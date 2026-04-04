@@ -1,231 +1,281 @@
 import { LitElement, html, css } from "lit";
-import { DDDSuper } from "@haxtheweb/d-d-d/d-d-d.js";
 
-export class FoxCard extends DDDSuper(LitElement) {
+export class FoxCard extends LitElement {
   static get tag() {
     return "fox-card";
   }
 
   constructor() {
     super();
-
-    // perfil
-    this.username = "fer pa mexico";
-    this.initials = "FPM";
-
-    // tus imágenes CDMX street food
-    this.images = [
-      "https://culturestraveled.com/wp-content/uploads/2026/02/torta-mexico-city-street-food-918x1024.jpg",
-      "https://www.pelago.com/img/products/MX-Mexico/mexico-city-street-food-a-beginner-s-guide/8d7f7cd4-a200-424f-b31f-8b7e62cbf291_mexico-city-street-food-a-beginner-s-guide.jpg",
-      "https://culturestraveled.com/wp-content/uploads/2026/02/fresh-fruit-juice-cdmx-street-food-1024x785.jpg",
-      "https://culturestraveled.com/wp-content/uploads/2026/02/elote-street-food-mexico-city-962x1024.jpg",
-      "https://eating.nyc/wp-content/uploads/2019/08/IMG_0784.jpg",
-      "https://saltandwind.com/wp-content/uploads/2021/08/Tlacoyos-Mexico-City-Street-Food-740x493.jpg"
-    ];
-
+    this.images = [];
+    this.caption = "";
     this.currentIndex = 0;
     this.liked = false;
-
-    // caption personalizado
-    this.caption = "cdmx street food 🌮🇲🇽";
+    this.postId = null;
+    this.likeCount = 0;
+    this.darkMode = false;
   }
 
   static get properties() {
     return {
-      username: { type: String },
-      initials: { type: String },
       images: { type: Array },
+      caption: { type: String },
       currentIndex: { type: Number },
       liked: { type: Boolean },
-      caption: { type: String },
+      postId: { type: Number },
+      likeCount: { type: Number },
+      darkMode: { type: Boolean }
     };
   }
 
-  connectedCallback() {
-    super.connectedCallback();
-    this.loadLike();
+  updated(changedProperties) {
+    if (changedProperties.has("postId")) {
+      this.loadLikes();
+      this.loadDarkMode();
+    }
   }
 
-  // navegación
-  nextImage() {
-    this.currentIndex = (this.currentIndex + 1) % this.images.length;
-  }
-
-  prevImage() {
-    this.currentIndex =
-      (this.currentIndex - 1 + this.images.length) % this.images.length;
-  }
-
-  // swipe
-  firstUpdated() {
-    let startX = 0;
-
-    this.addEventListener("touchstart", (e) => {
-      startX = e.touches[0].clientX;
-    });
-
-    this.addEventListener("touchend", (e) => {
-      let endX = e.changedTouches[0].clientX;
-
-      if (endX - startX > 50) this.prevImage();
-      if (startX - endX > 50) this.nextImage();
-    });
-  }
-
-  // like
+  // LIKE 
   toggleLike() {
-    this.liked = !this.liked;
-    localStorage.setItem("fer-like", this.liked);
+    if (this.liked) {
+      this.liked = false;
+      this.likeCount = Math.max(0, this.likeCount - 1);
+    } else {
+      this.liked = true;
+      this.likeCount = this.likeCount + 1;
+    }
+
+    localStorage.setItem(`like-${this.postId}`, this.liked);
+    localStorage.setItem(`like-count-${this.postId}`, this.likeCount);
   }
 
-  loadLike() {
-    const saved = localStorage.getItem("fer-like");
-    if (saved === "true") this.liked = true;
+  loadLikes() {
+    const savedLike = localStorage.getItem(`like-${this.postId}`);
+    const savedCount = localStorage.getItem(`like-count-${this.postId}`);
+
+    this.liked = savedLike === "true";
+
+    if (savedCount !== null) {
+      this.likeCount = Number(savedCount);
+    } else {
+      this.likeCount = this.liked ? 1 : 0;
+    }
   }
 
-  // share
+  // DARK MODE
+  toggleDarkMode() {
+    this.darkMode = !this.darkMode;
+    localStorage.setItem("dark-mode", this.darkMode);
+  }
+
+  loadDarkMode() {
+    const saved = localStorage.getItem("dark-mode");
+    this.darkMode = saved === "true";
+  }
+
+  // SHARE
   share() {
     navigator.clipboard.writeText(window.location.href);
     alert("link copied ✨");
   }
 
+
+  nextImage() {
+    if (this.currentIndex < this.images.length - 1) {
+      this.currentIndex++;
+    }
+  }
+
+  prevImage() {
+    if (this.currentIndex > 0) {
+      this.currentIndex--;
+    }
+  }
+
+  goToImage(index) {
+    this.currentIndex = index;
+  }
+
   static get styles() {
-    return [
-      super.styles,
-      css`
-        :host {
-          display: block;
-          max-width: 400px;
-          margin: auto;
-          font-family: Arial, sans-serif;
-        }
+    return css`
+      :host {
+        display: block;
+      }
 
-        .card {
-          background: white;
-          border-radius: 12px;
-          overflow: hidden;
-          border: 1px solid #ddd;
-        }
+      .card {
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: 0.3s;
+      }
 
-        /* HEADER */
-        .header {
-          display: flex;
-          align-items: center;
-          padding: 10px;
-        }
+      .light {
+        background: white;
+        color: black;
+      }
 
-        .avatar {
-          width: 35px;
-          height: 35px;
-          border-radius: 50%;
-          background: #ff7a00;
-          color: white;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 14px;
-          font-weight: bold;
-          margin-right: 10px;
-        }
+      .dark {
+        background: #1e1e1e;
+        color: white;
+      }
 
-        .username {
-          font-weight: bold;
-          font-size: 14px;
-        }
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        font-weight: bold;
+      }
 
-        /* IMAGE */
-        .image-container {
-          position: relative;
-        }
+      .pfp {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: orange;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+      }
 
-        img {
-          width: 100%;
-          height: auto;
-          display: block;
-        }
+      .dark-toggle {
+        margin-left: auto;
+        cursor: pointer;
+      }
 
-        .nav {
-          position: absolute;
-          top: 50%;
-          transform: translateY(-50%);
-          background: rgba(0, 0, 0, 0.4);
-          color: white;
-          border: none;
-          padding: 6px 10px;
-          cursor: pointer;
-        }
+      .image-container {
+        position: relative;
+        height: 400px;
+      }
 
-        .left {
-          left: 10px;
-        }
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
 
-        .right {
-          right: 10px;
-        }
+      .nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0,0,0,0.5);
+        color: white;
+        border: none;
+        padding: 8px;
+        cursor: pointer;
+      }
 
-        /* ACTIONS */
-        .actions {
-          display: flex;
-          padding: 10px;
-          gap: 10px;
-        }
+      .left { left: 10px; }
+      .right { right: 10px; }
 
-        button {
-          border: none;
-          background: none;
-          font-size: 18px;
-          cursor: pointer;
-        }
+      .dots {
+        text-align: center;
+        padding: 8px;
+      }
 
-        .liked {
-          color: red;
-        }
+      .dot {
+        width: 8px;
+        height: 8px;
+        margin: 0 4px;
+        background: #ccc;
+        border-radius: 50%;
+        display: inline-block;
+        cursor: pointer;
+      }
 
-        /* CAPTION */
-        .caption {
-          padding: 0 10px 10px;
-          font-size: 14px;
-        }
-      `,
-    ];
+      .active {
+        background: #333;
+      }
+
+      .actions {
+        padding: 10px;
+        font-size: 20px;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+
+      .liked {
+        color: red;
+      }
+
+      .like-count {
+        font-size: 14px;
+      }
+
+      .caption {
+        padding: 0 10px 10px;
+      }
+    `;
   }
 
   render() {
     return html`
-      <div class="card">
+      <div class="card ${this.darkMode ? "dark" : "light"}">
+
         <!-- HEADER -->
         <div class="header">
-          <div class="avatar">${this.initials}</div>
-          <div class="username">${this.username}</div>
+          <div class="pfp">FPM</div>
+          <div>fer pa mexico</div>
+
+          <!-- DARK MODE -->
+          <div class="dark-toggle" @click=${this.toggleDarkMode}>
+            ${this.darkMode ? "☀️" : "🌙"}
+          </div>
         </div>
 
         <!-- IMAGE -->
         <div class="image-container">
-          <img src="${this.images[this.currentIndex]}" />
+          <img 
+            src="${this.images[this.currentIndex] || ''}" 
+            loading="lazy"
+          />
 
-          <button class="nav left" @click=${this.prevImage}>‹</button>
-          <button class="nav right" @click=${this.nextImage}>›</button>
+          ${this.currentIndex > 0 ? html`
+            <button class="nav left" @click=${this.prevImage}>‹</button>
+          ` : ""}
+
+          ${this.currentIndex < this.images.length - 1 ? html`
+            <button class="nav right" @click=${this.nextImage}>›</button>
+          ` : ""}
+        </div>
+
+        <!-- DOTS -->
+        <div class="dots">
+          ${this.images.map((_, i) => html`
+            <span
+              class="dot ${i === this.currentIndex ? "active" : ""}"
+              @click=${() => this.goToImage(i)}
+            ></span>
+          `)}
         </div>
 
         <!-- ACTIONS -->
         <div class="actions">
-          <button
-            class="${this.liked ? "liked" : ""}"
+          <span 
+            class="${this.liked ? "liked" : ""}" 
             @click=${this.toggleLike}
           >
             ❤️
-          </button>
+          </span>
 
-          <button @click=${this.share}>🔗</button>
+          <span class="like-count">
+            ${this.likeCount} likes
+          </span>
+
+          <span @click=${this.share}>
+            🔗
+          </span>
         </div>
 
         <!-- CAPTION -->
         <div class="caption">
-          <strong>${this.username}</strong> ${this.caption}
+          ${this.caption}
         </div>
+
       </div>
     `;
   }
 }
 
-globalThis.customElements.define(FoxCard.tag, FoxCard);
+customElements.define(FoxCard.tag, FoxCard);

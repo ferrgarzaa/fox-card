@@ -5,32 +5,25 @@
   <base href="/">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="Description" content="Fox Card - Travel Blog Demo">
 
   <title>Fer pa Mexico 🇲🇽</title>
 
   <style>
-    :root, html, body {
+    html, body {
       margin: 0;
       padding: 0;
       background-color: #fafafa;
-      font-family: Arial, sans-serif;
+      font-family: Arial;
     }
 
     #demo {
-      max-width: 500px;
+      max-width: 600px;
       margin: 40px auto;
       padding: 10px;
     }
 
     h1 {
       text-align: center;
-      font-size: 20px;
-      margin-bottom: 20px;
-    }
-
-    fox-card {
-      display: block;
     }
   </style>
 </head>
@@ -38,13 +31,10 @@
 <body>
   <div id="demo">
     <h1>fer pa mexico 🇲🇽</h1>
-
-    <!-- TU CARD -->
-    <fox-card></fox-card>
-
+    <feed-view></feed-view>
   </div>
 
-  <script type="module" src="./fox-card.js"></script>
+  <script type="module" src="./feed-view.js"></script>
 </body>
 
 </html>
