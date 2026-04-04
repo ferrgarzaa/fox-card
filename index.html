@@ -34,7 +34,6 @@
       cursor: pointer;
     }
 
-    
     .post-container {
       max-width: 500px;
       margin: auto;
@@ -61,14 +60,12 @@
     let posts = [];
     let activePost = null;
 
-    
     const params = new URLSearchParams(window.location.search);
     if (params.has("post")) {
       activePost = Number(params.get("post"));
     }
 
-    
-    fetch("/api/posts")
+    fetch("./data.json")
       .then(res => res.json())
       .then(data => {
         posts = data;
@@ -90,14 +87,12 @@
     function render() {
       const app = document.getElementById("app");
 
-     
       if (activePost !== null) {
         const post = posts[activePost];
 
         app.innerHTML = `
           <div class="post-container">
             <div class="back">← back</div>
-
             <fox-card></fox-card>
           </div>
         `;
@@ -108,11 +103,9 @@
         card.postId = activePost;
 
         app.querySelector(".back").addEventListener("click", goBack);
-
         return;
       }
 
-      // 👉 GRID VIEW
       app.innerHTML = `
         <div class="grid">
           ${posts.map((post, index) => `
